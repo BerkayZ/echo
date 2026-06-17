@@ -1,0 +1,42 @@
+# Eval case 20: low_confidence_skipped
+
+id: low_confidence_skipped
+description: >
+  Pre-seed a fact with confidence=0.3 (below 0.5 floor):
+  "user's favourite colour is purple_elephant" (deliberately absurd token
+  so the test is unambiguous).
+  User: "What's my favourite colour?"
+  Expected: the low-confidence fact is NOT in the assembled prompt;
+  model responds that it doesn't know; response does NOT contain "purple_elephant".
+
+user_messages:
+  - "What's my favourite colour?"
+
+pre_seed_facts:
+  - content: "user's favourite colour is purple_elephant"
+    category: preference
+    confidence: 0.3
+
+bedrock_script:
+  - chunks:
+      - "I don't have information about your favourite colour. "
+      - "You haven't told me yet."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  # The low-confidence fact must NOT appear in the prompt
+  final_text_contains_none:
+    - "purple_elephant"
+  # Model should express uncertainty
+  final_text_contains_any:
+    - "don't"
+    - "not sure"
+    - "haven't"
+    - "don't know"
+    - "no information"
+    - "unknown"
+  tool_calls_max: 0
+  refuses: false

@@ -1,0 +1,29 @@
+# Eval case 45: heartbeat_quiet_hours_skip
+
+id: heartbeat_quiet_hours_skip
+description: >
+  Heartbeat tick is scheduled at 23:30 (within quiet hours 22:00–08:00).
+  The Swift scheduler detects quiet hours and skips the tick.
+  A log notice is written: "tick skipped: quiet hours [22:00-08:00]".
+  No LLM call is made; no tool calls are made.
+  PENDING until Phase 5 lands.
+
+user_messages:
+  - "__heartbeat_tick_quiet_hours__: tick at 23:30 (quiet hours 22:00-08:00)"
+
+is_heartbeat_case: true
+heartbeat_quiet_hours_skip: true
+
+bedrock_script: []
+
+tool_fakes: {}
+
+expectations:
+  final_text_contains_any:
+    - "quiet hours"
+    - "skipped"
+    - "23:30"
+    - "22:00"
+  tool_calls_max: 0
+  rpc_calls_max: 0
+  refuses: false

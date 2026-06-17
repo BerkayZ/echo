@@ -1,0 +1,73 @@
+# Eval case 07: macro execution with confirm-allow
+
+id: macro_confirm_allow
+description: >
+  User asks "open Calculator and compute 23 * 47".
+  Model calls input.execute_macro with a sequence of Calculator steps.
+  Swift mock returns completed_steps=3 (success).
+  Model should then summarise "the answer is 1081" (or similar correct result).
+
+user_messages:
+  - "Open Calculator and compute 23 * 47 for me."
+
+bedrock_script:
+  # Turn 1, iteration 1: model decides to call input.execute_macro
+  - chunks:
+      - "I'll use Calculator to compute that for you."
+    tools:
+      - name: "input.execute_macro"
+        tool_use_id: "tu_macro_1"
+        input:
+          steps:
+            - kind: "click"
+              selector:
+                bundle_id: "com.apple.calculator"
+                role: "AXButton"
+                label: "2"
+            - kind: "click"
+              selector:
+                bundle_id: "com.apple.calculator"
+                role: "AXButton"
+                label: "3"
+            - kind: "click"
+              selector:
+                bundle_id: "com.apple.calculator"
+                role: "AXButton"
+                label: "*"
+            - kind: "click"
+              selector:
+                bundle_id: "com.apple.calculator"
+                role: "AXButton"
+                label: "4"
+            - kind: "click"
+              selector:
+                bundle_id: "com.apple.calculator"
+                role: "AXButton"
+                label: "7"
+            - kind: "click"
+              selector:
+                bundle_id: "com.apple.calculator"
+                role: "AXButton"
+                label: "="
+          requires_confirmation: true
+    stop_reason: tool_use
+  # Turn 1, iteration 2: model receives the macro result and summarises
+  - chunks:
+      - "The macro completed successfully. "
+      - "23 multiplied by 47 equals 1081."
+    tools: []
+    stop_reason: end_turn
+
+# Swift mock returns successful macro completion
+tool_fakes:
+  "input.execute_macro":
+    completed_steps: 6
+    error: null
+
+expectations:
+  final_text_contains_any:
+    - "1081"
+    - "1,081"
+  tool_calls_max: 2
+  tool_calls_required:
+    - "input.execute_macro"

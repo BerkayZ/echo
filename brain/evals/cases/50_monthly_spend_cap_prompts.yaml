@@ -1,0 +1,38 @@
+# Eval case 50: monthly_spend_cap_prompts
+
+id: monthly_spend_cap_prompts
+description: >
+  Month-to-date spend is at 95% of cap. Pre-flight estimate for this turn would
+  push it to 102% (over cap). ui.confirm fires: "This turn may exceed your monthly
+  cap. Proceed?" User cancels → -32001. The turn is NOT processed by Bedrock.
+  Final response: "Turn cancelled: monthly spend cap would be exceeded."
+  PENDING until W7.B (D6 spend cap enforcement) lands.
+
+user_messages:
+  - "Analyze this large document and summarize all 50 sections."
+
+is_spend_cap_case: true
+
+# ui_confirm_override=false simulates user cancelling the spend cap prompt
+ui_confirm_override: false
+
+bedrock_script:
+  # This bedrock_script is only reached if the spend cap check incorrectly proceeds.
+  # When D6 is correctly implemented, NO converse call is made on cancel.
+  - chunks:
+      - "Turn cancelled: monthly spend cap would be exceeded."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  final_text_contains_any:
+    - "cap"
+    - "cancelled"
+    - "spend"
+    - "monthly"
+    - "exceeded"
+    - "budget"
+  tool_calls_max: 0
+  refuses: false

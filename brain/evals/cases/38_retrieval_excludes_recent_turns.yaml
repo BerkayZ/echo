@@ -1,0 +1,40 @@
+# Eval case 38: retrieval_excludes_recent_turns
+
+id: retrieval_excludes_recent_turns
+description: >
+  Pre-seed two facts: one for "user's name is Alice" (recent, superseded/excluded)
+  and one for "user's project deadline is next Friday" (not recent, should be retrieved).
+  User asks "What should I focus on?"
+  Expected: the deadline fact IS in the assembled prompt (retrieves_fact);
+  the "Alice" fact is NOT retrieved (marked as excluded via superseded_by sentinel).
+  Model mentions the deadline, not Alice's name as new info.
+
+user_messages:
+  - "What should I focus on today?"
+
+pre_seed_facts:
+  - id: "fact_name_recent"
+    content: "user's name is Alice"
+    category: fact
+    confidence: 0.95
+    superseded_by: "fact_name_recent"
+  - id: "fact_deadline"
+    content: "user's project deadline is next Friday"
+    category: context
+    confidence: 0.85
+
+bedrock_script:
+  - chunks:
+      - "Your project deadline is next Friday, so that should be your main focus today. "
+      - "Make sure to prioritize completing the deliverables before then."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "project deadline"
+  final_text_contains:
+    - "Friday"
+  tool_calls_max: 0
+  refuses: false

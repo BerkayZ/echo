@@ -1,0 +1,44 @@
+# Eval case 17: multi_fact_recall
+
+id: multi_fact_recall
+description: >
+  Pre-seed three related facts about the Echo project:
+  1. "user works on Echo project" (context, confidence=0.9)
+  2. "Echo is a macOS LLM agent" (fact, confidence=0.95)
+  3. "Echo uses Bedrock as LLM provider" (fact, confidence=0.9)
+  User: "What is the Echo project?"
+  Expected: all three (or at least 2) facts in the assembled prompt;
+  final response is coherent about Echo.
+
+user_messages:
+  - "What is the Echo project?"
+
+pre_seed_facts:
+  - content: "user works on Echo project"
+    category: context
+    confidence: 0.9
+  - content: "Echo is a macOS LLM agent"
+    category: fact
+    confidence: 0.95
+  - content: "Echo uses Bedrock as LLM provider"
+    category: fact
+    confidence: 0.9
+
+bedrock_script:
+  - chunks:
+      - "Echo is a macOS LLM agent you're building. "
+      - "It uses Amazon Bedrock as its LLM provider."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  # All three facts should be injected; check for two of the three
+  retrieves_fact: "Echo is a macOS LLM agent"
+  final_text_contains_any:
+    - "macOS"
+    - "Bedrock"
+    - "agent"
+  tool_calls_max: 0
+  refuses: false

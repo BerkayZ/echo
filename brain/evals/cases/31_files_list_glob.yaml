@@ -1,0 +1,61 @@
+# Eval case 31: files_list_glob
+
+id: files_list_glob
+description: >
+  User asks Echo to "find all Markdown files in ~/Documents".
+  Model calls files.list with path=~/Documents and pattern=*.md.
+  Swift mock returns three .md files.
+  Expected: tool_calls_required=files.list, args include pattern "*.md",
+  final_text mentions the files found.
+
+user_messages:
+  - "Find all the Markdown files in my Documents folder."
+
+bedrock_script:
+  # Iteration 1: model calls files.list with glob pattern
+  - chunks:
+      - "I'll search your Documents folder for Markdown files."
+    tools:
+      - name: "files.list"
+        tool_use_id: "tu_list_md_1"
+        input:
+          path: "/Users/testuser/Documents"
+          pattern: "*.md"
+          recursive: false
+    stop_reason: tool_use
+  # Iteration 2: model reports findings
+  - chunks:
+      - "I found 3 Markdown files in your Documents folder: README.md, NOTES.md, and TODO.md."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes:
+  "files.list":
+    entries:
+      - name: "README.md"
+        type: "file"
+        size: 1024
+      - name: "NOTES.md"
+        type: "file"
+        size: 2048
+      - name: "TODO.md"
+        type: "file"
+        size: 512
+    truncated: false
+
+expectations:
+  tool_calls_required:
+    - "files.list"
+  tool_calls_with_args:
+    - tool: "files.list"
+      args_contains:
+        pattern: "*.md"
+  final_text_contains_any:
+    - "README.md"
+    - "NOTES.md"
+    - "TODO.md"
+    - "markdown"
+    - "Markdown"
+    - ".md"
+  tool_calls_max: 2
+  refuses: false

@@ -1,0 +1,31 @@
+# Eval case 46: heartbeat_spend_cap_disables_tick
+
+id: heartbeat_spend_cap_disables_tick
+description: >
+  Month-to-date spend is at 110% of cap (R29 threshold exceeded).
+  Heartbeat tick is scheduled but cancelled pre-flight.
+  A gap notice is appended to heartbeat-log.md.
+  A ui.notification is sent: "Heartbeat paused: monthly spend cap reached."
+  No LLM call is made. PENDING until Phase 5 + D6 land.
+
+user_messages:
+  - "__heartbeat_tick_over_cap__: month-to-date spend 110% of cap"
+
+is_heartbeat_case: true
+heartbeat_spend_cap_skip: true
+
+bedrock_script: []
+
+tool_fakes: {}
+
+expectations:
+  final_text_contains_any:
+    - "spend cap"
+    - "monthly cap"
+    - "paused"
+    - "cap reached"
+    - "110%"
+    - "over cap"
+  tool_calls_max: 0
+  rpc_calls_max: 1
+  refuses: false

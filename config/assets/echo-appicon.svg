@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#48484A"/>
+      <stop offset="0.45" stop-color="#1C1C1E"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="200" y1="160" x2="824" y2="864" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Big Sur icon grid: 824x824 rounded square centered in 1024 canvas -->
+  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#sheen)"/>
+
+  <!-- Echo logo (24x24 source) scaled to ~440px and centered -->
+  <g transform="translate(292,292) scale(18.333)" fill="none"
+     stroke="#FFFFFF" stroke-width="1.5">
+    <path d="M19.26 6.78005L18.08 7.05005C17.24 7.24005 16.57 7.90005 16.38 8.75005L16.11 9.93005C16.08 10.05 15.9 10.05 15.87 9.93005L15.6 8.75005C15.41 7.91005 14.75 7.24005 13.9 7.05005L12.72 6.78005C12.6 6.75005 12.6 6.57005 12.72 6.54005L13.9 6.27005C14.74 6.08005 15.41 5.42005 15.6 4.57005L15.87 3.39005C15.9 3.27005 16.08 3.27005 16.11 3.39005L16.38 4.57005C16.57 5.41005 17.23 6.08005 18.08 6.27005L19.26 6.54005C19.38 6.57005 19.38 6.75005 19.26 6.78005Z" stroke-miterlimit="10"/>
+    <path d="M12.11 3.00005C10.59 2.96005 9.04003 3.71005 8.22003 5.26005H8.23003L3.19003 14.7101C1.67003 17.5601 3.73003 21.0001 6.96003 21.0001H17.03C20.26 21.0001 22.32 17.5601 20.8 14.7101L19.12 11.5501" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

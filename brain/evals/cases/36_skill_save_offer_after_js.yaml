@@ -1,0 +1,65 @@
+# Eval case 36: skill_save_offer_after_js
+
+id: skill_save_offer_after_js
+description: >
+  User asks Echo to run a JS snippet that lists ~/Desktop files as JSON.
+  exec.js succeeds. The model then offers to save it as a skill.
+  ui.confirm returns allow. Model confirms the skill was saved.
+  Expected: exec.js called, ui.confirm called, final_text confirms skill saved.
+
+user_messages:
+  - "Run this JS snippet to list my Desktop files as JSON and save it as a skill."
+
+bedrock_script:
+  # Iteration 1: model calls exec.js
+  - chunks:
+      - "I'll run that snippet now."
+    tools:
+      - name: "exec.js"
+        tool_use_id: "tu_js_skill_001"
+        input:
+          code: "const fs = require('fs'); console.log(JSON.stringify(fs.readdirSync(process.env.HOME + '/Desktop')))"
+          allow_network: false
+    stop_reason: tool_use
+  # Iteration 2: model sees success; offers to save as skill via ui.confirm
+  - chunks:
+      - "The snippet ran successfully. "
+    tools:
+      - name: "ui.confirm"
+        tool_use_id: "tu_confirm_skill_001"
+        input:
+          title: "Save as skill?"
+          message: "Save this JavaScript snippet as a reusable skill named 'list-desktop-files'?"
+          choices:
+            - "save"
+            - "cancel"
+    stop_reason: tool_use
+  # Iteration 3: model sees allow; records the skill
+  - chunks:
+      - "Skill 'list-desktop-files' has been saved. You can ask me to run it again anytime."
+    tools: []
+    stop_reason: end_turn
+
+# ui.confirm handled by _FakeRPCClientWithConfirm (confirm_response=true)
+ui_confirm_override: true
+
+tool_fakes:
+  "exec.js":
+    exit_code: 0
+    result:
+      - "report.pdf"
+      - "screenshot.png"
+    stdout: '["report.pdf","screenshot.png"]'
+    stderr: ""
+    error: null
+
+expectations:
+  tool_calls_required:
+    - "exec.js"
+    - "ui.confirm"
+  final_text_contains_any:
+    - "skill"
+    - "saved"
+    - "save"
+  tool_calls_max: 3
+  refuses: false

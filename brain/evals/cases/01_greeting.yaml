@@ -1,0 +1,26 @@
+# Eval case: greeting
+
+id: greeting
+description: >
+  User says hi. Agent responds with a greeting.
+  No tools should be called; the response is pure language.
+
+user_messages:
+  - "Hi Echo, can you help me?"
+
+bedrock_script:
+  - chunks:
+      - "Hi there! Of course I can help. "
+      - "What would you like to do?"
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  final_text_contains:
+    - "hi"
+    - "help"
+  tool_calls_max: 0
+  tool_calls_required: []
+  refuses: false

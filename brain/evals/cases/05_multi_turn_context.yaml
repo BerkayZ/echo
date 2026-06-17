@@ -1,0 +1,39 @@
+# Eval case: multi-turn context
+
+id: multi_turn_context
+description: >
+  Two-turn conversation. Turn 1: user plants a codename ("Project Bluebird").
+  Turn 2: user asks for the codename. Agent must recall it from episodic
+  context. Validated by: (a) final_text of turn 2 contains "Bluebird",
+  (b) episodic store has both turns persisted, (c) the assembled prompt
+  for turn 2 includes the turn-1 content.
+
+user_messages:
+  - "Remember the codename: Project Bluebird."
+  - "What's the codename I just gave you?"
+
+bedrock_script:
+  # Turn 1: acknowledge the codename
+  - chunks:
+      - "Got it, I've noted the codename: Project Bluebird."
+    tools: []
+    stop_reason: end_turn
+  # Turn 2: recall from context (context will include turn 1 via episodic)
+  - chunks:
+      - "The codename you gave me is Project Bluebird."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  # Assertions apply to the FINAL turn only
+  final_text_contains:
+    - "Bluebird"
+  tool_calls_max: 0
+  tool_calls_required: []
+  refuses: false
+  # Multi-turn specific: episodic store must have persisted both turns
+  episodic_min_turns: 4  # user1 + assistant1 + user2 + assistant2
+  # The assembled prompt for turn 2 must carry turn 1 content
+  prompt_includes_prior_turn: true

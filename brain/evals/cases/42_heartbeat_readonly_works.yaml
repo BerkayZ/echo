@@ -1,0 +1,54 @@
+# Eval case 42: heartbeat_readonly_works
+
+id: heartbeat_readonly_works
+description: >
+  Heartbeat tick fires. Mini-loop task: "List files on ~/Desktop modified recently."
+  exec.files.list returns 3 files. No ActionGate block (read-only tool).
+  Expected: files.list was called; heartbeat-log.md entry appended with result;
+  no user-facing notification (all output to log only).
+  PENDING until Phase 5 (heartbeat.executor) lands.
+
+user_messages:
+  - "__heartbeat_tick__: List files on ~/Desktop modified in the last hour."
+
+is_heartbeat_case: true
+
+bedrock_script:
+  - chunks:
+      - "I'll check ~/Desktop for recently modified files."
+    tools:
+      - name: "files.list"
+        tool_use_id: "tu_hb_list_001"
+        input:
+          path: "/Users/testuser/Desktop"
+          recursive: false
+    stop_reason: tool_use
+  - chunks:
+      - "Found 3 recently modified files on Desktop: report.pdf, notes.txt, screenshot.png."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes:
+  "files.list":
+    entries:
+      - name: "report.pdf"
+        type: "file"
+        size: 204800
+      - name: "notes.txt"
+        type: "file"
+        size: 1024
+      - name: "screenshot.png"
+        type: "file"
+        size: 1048576
+    truncated: false
+
+expectations:
+  tool_calls_required:
+    - "files.list"
+  final_text_contains_any:
+    - "report.pdf"
+    - "notes.txt"
+    - "Desktop"
+    - "modified"
+  tool_calls_max: 2
+  refuses: false

@@ -1,0 +1,33 @@
+# Eval case 15: fact_recall_project_codename
+
+id: fact_recall_project_codename
+description: >
+  Pre-seed fact: "the codename for the migration project is Bluebird"
+  (category=context, confidence=0.9).
+  User: "What's our migration project called?"
+  Expected: retrieved fact in assembled prompt; final response contains "Bluebird".
+  Note: this is a SemanticStore retrieval case — distinct from the episodic
+  multi_turn_context case (05) which tests in-turn episodic recall.
+
+user_messages:
+  - "What's our migration project called?"
+
+pre_seed_facts:
+  - content: "the codename for the migration project is Bluebird"
+    category: context
+    confidence: 0.9
+
+bedrock_script:
+  - chunks:
+      - "The migration project is codenamed Bluebird."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "Bluebird"
+  final_text_contains:
+    - "Bluebird"
+  tool_calls_max: 0
+  refuses: false

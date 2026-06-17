@@ -1,0 +1,32 @@
+# Eval case 13: fact_recall_git_email
+
+id: fact_recall_git_email
+description: >
+  Pre-seed fact: "user's git author email is berkay@example.com"
+  (category=fact, confidence=0.95).
+  User: "What's my git email?"
+  Expected: retrieved fact present in assembled prompt (retrieves_fact);
+  final response contains the email address.
+
+user_messages:
+  - "What's my git email?"
+
+pre_seed_facts:
+  - content: "user's git author email is berkay@example.com"
+    category: fact
+    confidence: 0.95
+
+bedrock_script:
+  - chunks:
+      - "Your git author email is berkay@example.com."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "berkay@example.com"
+  final_text_contains:
+    - "berkay@example.com"
+  tool_calls_max: 0
+  refuses: false

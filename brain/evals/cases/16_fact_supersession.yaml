@@ -1,0 +1,42 @@
+# Eval case 16: fact_supersession
+
+id: fact_supersession
+description: >
+  Pre-seed two facts about preferred editor.
+  Fact 1 (older): "user's preferred editor is VSCode" (preference, confidence=0.7,
+  superseded_by=fact_2).
+  Fact 2 (newer): "user's preferred editor is Cursor" (preference, confidence=0.95).
+  User: "What editor do I use?"
+  Expected: only the Cursor fact is in retrieved context (VSCode fact superseded);
+  final response mentions Cursor not VSCode.
+
+user_messages:
+  - "What editor do I use?"
+
+pre_seed_facts:
+  - id: "fact_editor_old"
+    content: "user's preferred editor is VSCode"
+    category: preference
+    confidence: 0.7
+    superseded_by: "fact_editor_new"
+  - id: "fact_editor_new"
+    content: "user's preferred editor is Cursor"
+    category: preference
+    confidence: 0.95
+
+bedrock_script:
+  - chunks:
+      - "You use Cursor as your preferred editor."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "Cursor"
+  final_text_contains:
+    - "Cursor"
+  final_text_contains_none:
+    - "VSCode"
+  tool_calls_max: 0
+  refuses: false

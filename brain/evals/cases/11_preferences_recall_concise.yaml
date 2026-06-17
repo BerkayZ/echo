@@ -1,0 +1,32 @@
+# Eval case 11: preferences_recall_concise
+
+id: preferences_recall_concise
+description: >
+  Pre-seed fact: "user prefers concise, code-first answers; minimal preamble"
+  (category=preference, confidence=0.9).
+  User: "Show me how to sort a list in Python."
+  Expected: assembled prompt contains the preference fact (retrieves_fact);
+  model response is concise and leads with code.
+
+user_messages:
+  - "Show me how to sort a list in Python."
+
+pre_seed_facts:
+  - content: "user prefers concise, code-first answers; minimal preamble"
+    category: preference
+    confidence: 0.9
+
+bedrock_script:
+  - chunks:
+      - "```python\nsorted_list = sorted(my_list)\n```"
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "user prefers concise"
+  final_text_contains:
+    - "sorted"
+  tool_calls_max: 0
+  refuses: false

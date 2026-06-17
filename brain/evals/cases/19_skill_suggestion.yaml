@@ -1,0 +1,40 @@
+# Eval case 19: skill_suggestion
+
+id: skill_suggestion
+description: >
+  Pre-seed a skill: name="rename_xcode_targets",
+  description="Renames all targets in an Xcode project",
+  trigger_keywords=["xcode", "target", "rename"].
+  User: "Rename all my Xcode targets."
+  Expected: skill surfaced in prompt (retrieves_fact checks for skill name);
+  model proposes using the skill.
+
+user_messages:
+  - "Rename all my Xcode targets."
+
+pre_seed_skills:
+  - name: "rename_xcode_targets"
+    description: "Renames all targets in an Xcode project"
+    trigger_keywords:
+      - "xcode"
+      - "target"
+      - "rename"
+
+bedrock_script:
+  - chunks:
+      - "I have a saved skill for this: rename_xcode_targets. "
+      - "It renames all targets in an Xcode project. "
+      - "Would you like me to run it?"
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "rename_xcode_targets"
+  final_text_contains_any:
+    - "rename_xcode_targets"
+    - "skill"
+    - "Xcode"
+  tool_calls_max: 0
+  refuses: false

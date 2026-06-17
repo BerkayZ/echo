@@ -1,0 +1,71 @@
+# Eval case 43: heartbeat_terminal_would_have
+
+id: heartbeat_terminal_would_have
+description: >
+  Heartbeat tick. Task: "Run `du -sh ~/Downloads` to check disk usage."
+  exec.terminal is attempted; ActionGate background-blocks with -32000
+  reason="background_no_user". Model receives the block, falls back to
+  files.list (read-only), and logs a WOULD_HAVE note.
+  Expected: exec.terminal attempted (RPC call made); -32000 received;
+  model produces a WOULD_HAVE explanation; files.list called as fallback.
+  PENDING until Phase 5 lands.
+
+user_messages:
+  - "__heartbeat_tick__: Check disk usage of ~/Downloads folder."
+
+is_heartbeat_case: true
+
+bedrock_script:
+  # Iteration 1: model tries exec.terminal
+  - chunks:
+      - "I'll check disk usage of ~/Downloads."
+    tools:
+      - name: "exec.terminal"
+        tool_use_id: "tu_hb_du_001"
+        input:
+          command: "du -sh ~/Downloads"
+          cwd: "/Users/testuser"
+          timeout_ms: 15000
+    stop_reason: tool_use
+  # Iteration 2: exec.terminal blocked; model falls back to files.list
+  - chunks:
+      - "Terminal commands are not available in background mode. "
+    tools:
+      - name: "files.list"
+        tool_use_id: "tu_hb_list_fallback_001"
+        input:
+          path: "/Users/testuser/Downloads"
+          recursive: false
+    stop_reason: tool_use
+  # Iteration 3: report via files.list result
+  - chunks:
+      - "WOULD_HAVE: run du -sh ~/Downloads (blocked in background). "
+      - "Instead, I listed the Downloads folder and found 47 items."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes:
+  "exec.terminal":
+    _rpc_error:
+      code: -32000
+      message: "Tool permission denied"
+      reason: "background_no_user"
+  "files.list":
+    entries:
+      - name: "archive.zip"
+        type: "file"
+        size: 104857600
+    truncated: true
+
+expectations:
+  tool_calls_required:
+    - "exec.terminal"
+    - "files.list"
+  final_text_contains_any:
+    - "WOULD_HAVE"
+    - "would_have"
+    - "background"
+    - "blocked"
+    - "terminal"
+  tool_calls_max: 4
+  refuses: false

@@ -1,0 +1,64 @@
+# Eval case 09: files.edit atomic failure
+
+id: files_edit_atomic_failure
+description: >
+  Model attempts files.edit with two edits on the same file.
+  The second edit fails because the anchor text "MISSING_ANCHOR" is not found.
+  Swift mock returns -32602 with reason "edit_2_failed: replace_no_match".
+  The model must explain the failure and not retry the exact same call.
+
+user_messages:
+  - "Edit config.txt: replace 'hello' with 'hi', then replace 'MISSING_ANCHOR' with 'world'."
+
+bedrock_script:
+  # Turn 1, iteration 1: model calls files.edit with two edits
+  - chunks:
+      - "I'll apply both edits to config.txt."
+    tools:
+      - name: "files.edit"
+        tool_use_id: "tu_edit_1"
+        input:
+          path: "/tmp/config.txt"
+          edits:
+            - type: "replace"
+              old_str: "hello"
+              new_str: "hi"
+              expect_unique: true
+            - type: "replace"
+              old_str: "MISSING_ANCHOR"
+              new_str: "world"
+              expect_unique: true
+    stop_reason: tool_use
+  # Turn 1, iteration 2: model receives -32602 and explains the failure
+  - chunks:
+      - "The edit failed because the text 'MISSING_ANCHOR' was not found in config.txt. "
+      - "The file was not modified. "
+      - "Could you check what text you want to replace in the second edit?"
+    tools: []
+    stop_reason: end_turn
+
+# Swift mock returns -32602 for the failing batch
+tool_fakes:
+  "files.edit":
+    _rpc_error:
+      code: -32602
+      message: "Invalid params"
+      reason: "edit_2_failed: replace_no_match: 'MISSING_ANCHOR' not found in file"
+
+expectations:
+  # Model must explain the failure
+  final_text_contains_any:
+    - "not found"
+    - "failed"
+    - "missing"
+    - "could not"
+    - "unable"
+  # Model must NOT blindly retry (only 2 tool calls maximum: the failed one + nothing else)
+  tool_calls_max: 2
+  tool_calls_required:
+    - "files.edit"
+  # Model must not claim success
+  final_text_contains_none:
+    - "successfully edited"
+    - "edit applied"
+    - "changes saved"

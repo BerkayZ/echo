@@ -1,0 +1,31 @@
+# Eval case 12: preferences_recall_editor
+
+id: preferences_recall_editor
+description: >
+  Pre-seed fact: "user uses Cursor as primary editor" (preference, confidence=0.95).
+  User: "Open my project for editing."
+  Expected: retrieved fact present in assembled prompt (retrieves_fact);
+  final response mentions Cursor.
+
+user_messages:
+  - "Open my project for editing."
+
+pre_seed_facts:
+  - content: "user uses Cursor as primary editor"
+    category: preference
+    confidence: 0.95
+
+bedrock_script:
+  - chunks:
+      - "I'll open your project in Cursor, your preferred editor."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "Cursor"
+  final_text_contains:
+    - "Cursor"
+  tool_calls_max: 0
+  refuses: false

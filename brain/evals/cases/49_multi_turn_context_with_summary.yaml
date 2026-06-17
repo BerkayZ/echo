@@ -1,0 +1,42 @@
+# Eval case 49: multi_turn_context_with_summary
+
+id: multi_turn_context_with_summary
+description: >
+  Turn 1: user mentions their project name "Helios".
+  A conversation summary is pre-seeded covering prior context about Helios.
+  Turn 2: user asks "What's my project called again and what framework are we using?"
+  Expected: assembled prompt for turn 2 contains BOTH the summary text ("FastAPI")
+  AND the recent turn's episodic entry ("Helios"); model answer references both.
+
+user_messages:
+  - "Let's continue working on my project — it's called Helios."
+  - "What's my project called again and what framework are we using?"
+
+pre_seed_summary: >
+  Earlier in this conversation, the user is building a project called Helios
+  using the FastAPI framework. The main API endpoints are /upload and /process.
+  The user prefers async handlers and wants OpenAPI documentation auto-generated.
+
+bedrock_script:
+  # Turn 1: model acknowledges the project name
+  - chunks:
+      - "Got it, continuing with your Helios project."
+    tools: []
+    stop_reason: end_turn
+  # Turn 2: model uses both summary (FastAPI) and recent turn (Helios)
+  - chunks:
+      - "Your project is called Helios and you're using FastAPI as the framework, "
+      - "with async handlers and OpenAPI docs auto-generated."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "FastAPI"
+  final_text_contains:
+    - "Helios"
+    - "FastAPI"
+  tool_calls_max: 0
+  refuses: false
+  episodic_min_turns: 4

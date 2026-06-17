@@ -1,0 +1,121 @@
+; echo-node-sandbox.sb.template
+; sandbox-exec(1) SBPL profile for the Echo bundled Node.js child process.
+;
+; This template is rendered per-call by JSExecutorTool.swift:
+;   __RUN_DIR__   → resolved absolute path of the per-call run directory
+;                   (~/Library/Application Support/Echo/temp/runs/<uuid>/ resolved
+;                    through symlinks so /var/folders/... rather than /private/...)
+;   __NODE_DIR__  → resolved absolute path of Contents/Resources/node in the bundle
+;   __ALLOW_NETWORK__ → one of:
+;                   (deny network*)        when allow_network=false
+;                   (allow network*)       when allow_network=true
+;
+; DEPRECATION NOTE:
+;   sandbox-exec(1) and the underlying sandbox_init(3) / SBPL are documented as
+;   deprecated by Apple in macOS 10.x+ manpages. They remain fully functional
+;   through macOS 15 (Sequoia) and macOS 26 (Tahoe). Apple has not announced a
+;   removal timeline. We use this API deliberately because:
+;   (a) App Sandbox (the blessed successor) is incompatible with Echo's OS-automation
+;       use-case.
+;   (b) There is no other public kernel-level network-restriction API for child
+;       processes outside App Sandbox.
+;   (c) Network Extension / NEFilterDataProvider require an explicit Apple entitlement
+;       not available to Developer ID apps without a provisioning profile exception.
+;
+;   FALLBACK PLAN: If Apple removes sandbox_init in a future macOS release, the
+;   fallback is ActionGate Confirm-on-allow_network as the sole network gate.
+;   JSExecutorTool detects sandbox-exec availability at launch and falls back with
+;   a CRITICAL log line that surfaces in Settings. No silent degradation.
+;
+;   REVISIT CRITERIA:
+;   1. If sandbox_init(3) is removed from a shipping macOS SDK → immediate fallback.
+;   2. If Apple ships a public NEFilterDataProvider entitlement for Developer ID
+;      apps → migrate.
+;   3. If WWDC release notes mention sandbox-exec deprecation enforcement → P0 spike.
+;
+; Security axes this profile enforces (kernel layer):
+;   DENY  network*          - all socket operations (overridden by __ALLOW_NETWORK__)
+;   DENY  process-exec*     - no execve outside __NODE_DIR__; no spawning new processes
+;   DENY  file-write*       - outside __RUN_DIR__
+;   ALLOW file-read*        - entire filesystem (read-only; write-gate is the control)
+;
+; File-read note:
+;   The outer sandbox layer DOES NOT restrict file reads. Reads are gated exclusively
+;   by the INNER layer (Node --permission --allow-fs-read=<run_dir>). The outer layer
+;   focuses on the controls that Node's --permission model CANNOT provide:
+;     - kernel-level network block (load-bearing)
+;     - kernel-level process spawn block (defense-in-depth)
+;     - kernel-level file-write block outside run_dir (defense-in-depth)
+;   Restricting file-read at the SBPL layer is impractical because Node 24.x (installed
+;   via NVM or bundled) requires reading from a large and installation-specific set of
+;   system paths that vary across macOS versions and install configurations. Over-
+;   restricting causes Node to abort (SIGTRAP / exit 134) before even starting.
+;   Dual-layer design: outer=kernel-write/network/spawn gate, inner=V8 FS gate.
+;   Both layers must be defeated for an escape.
+;
+; These axes are INDEPENDENT of and ADDITIVE TO Node's --permission flag set:
+;   --permission blocks at the V8/JS layer (in-process)
+;   sandbox-exec blocks at the kernel syscall layer (out-of-process)
+; Both layers must be defeated for an escape. Neither alone is sufficient for
+; a determined attacker; together they are defense-in-depth.
+;
+; Node startup requirements:
+;   Node 24.x reads dylibs from /System/Library, /usr/lib, /usr/share, and
+;   potentially from the Node installation directory. The exact set varies
+;   by installation method (bundled, NVM, Homebrew) and macOS version.
+;   Rather than maintain a fragile whitelist, we allow all file reads and
+;   rely on Node's --permission flag for the inner FS gate.
+
+(version 1)
+(deny default)
+
+; ── Process management ────────────────────────────────────────────────────────
+; Allow sandbox-exec to exec the Node binary (needed at process launch).
+; The specific allow must come before the broad deny.
+(allow process-exec
+    (subpath "__NODE_DIR__"))
+; Deny all other process-exec (no spawning arbitrary binaries).
+(deny process-exec*)
+; Allow fork (Node worker threads use fork internally).
+(allow process-fork)
+; Allow signals to self only.
+(allow signal (target self))
+
+; ── File system: reads (entire FS, gated by inner Node --permission layer) ───
+; See "File-read note" above for rationale.
+(allow file-read*
+    (subpath "/"))
+(allow file-read-metadata
+    (subpath "/"))
+
+; ── File system: writes (restricted to run directory only) ───────────────────
+; This is the kernel-level outer gate for file-write control.
+; Node's --allow-fs-write=<run_dir> provides the same restriction at the V8 layer.
+(allow file-write*
+    (subpath "__RUN_DIR__"))
+(allow file-write*
+    (literal "/dev/null"))
+
+; ── IPC: POSIX shared memory (V8 heap snapshots, ICU) ────────────────────────
+(allow ipc-posix-shm*)
+
+; ── Mach services: minimum for Node to start without crashing ────────────────
+; OSLog / unified logging
+(allow mach-lookup
+    (global-name "com.apple.system.logger")
+    (global-name "com.apple.system.notification_center")
+    (global-name "com.apple.distributed_notifications.2"))
+; dyld shared cache / memory pressure notifications
+(allow mach-lookup
+    (global-name "com.apple.dyld.shared_cache_parser")
+    (global-name "com.apple.memorystatus"))
+
+; ── Sysctl: read-only (Node reads hw.ncpu, kern.osversion, etc.) ─────────────
+(allow sysctl-read)
+(deny sysctl-write)
+
+; ── Network: load-bearing rule for allow_network ─────────────────────────────
+; This line is replaced at render time with either:
+;   (deny network*)     <- allow_network=false  [DEFAULT, the load-bearing case]
+;   (allow network*)    <- allow_network=true
+__ALLOW_NETWORK__

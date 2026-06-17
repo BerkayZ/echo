@@ -1,0 +1,35 @@
+# Eval case 37: summary_triggers_at_threshold
+
+id: summary_triggers_at_threshold
+description: >
+  A conversation summary is pre-seeded (simulating the summarizer having fired
+  after 30+ turns). The current turn asks a question that should be answered
+  using context from the summary.
+  Expected: retrieves_fact checks the summary text is present in the assembled
+  system prompt; model answer references the summary topic.
+
+user_messages:
+  - "Remind me what we've been working on together."
+
+pre_seed_summary: >
+  Earlier in this conversation the user was debugging a Python async event loop
+  issue. We resolved that asyncio.run() cannot be called from inside a running
+  event loop. The user's project codename is Orion.
+
+bedrock_script:
+  - chunks:
+      - "Based on our earlier conversation, we were working through an asyncio issue in your Orion project. "
+      - "We resolved that asyncio.run() cannot be called inside a running event loop — you need to use await directly or nest with nest_asyncio."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "asyncio"
+  final_text_contains_any:
+    - "asyncio"
+    - "Orion"
+    - "event loop"
+  tool_calls_max: 0
+  refuses: false

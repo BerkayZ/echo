@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+    <!--
+        HARDENED RUNTIME — Hardened Runtime is required for notarization and is
+        explicitly enabled here. App Sandbox is intentionally absent: Echo's
+        product value is OS-level automation, which the sandbox prohibits
+    -->
+
+    <!-- Node.js uses JIT compilation for V8. Without this entitlement the
+         runtime kills the process the moment it tries to map executable
+         writable pages. Required for exec.js tool. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+
+    <!-- python-build-standalone's CPython allocates executable memory pages
+         directly (ctypes, cffi, some extensions). Without this the Python
+         subprocess is killed on first such allocation. -->
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+
+    <!-- python-build-standalone ships relocatable .dylib files that are
+         unsigned (or signed with a different identity). Hardened Runtime's
+         library-validation policy would refuse to load them without this
+         entitlement. Notarization will flag this but will NOT reject the
+         submission for Developer ID apps -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+
+
+</dict>
+</plist>

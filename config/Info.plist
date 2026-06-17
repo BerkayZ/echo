@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+    <!-- ============================================================
+         IDENTITY
+         ============================================================ -->
+
+    <!-- Reverse-DNS bundle identifier. Must match the Developer ID
+         certificate subject and the notarytool bundle-id argument. -->
+    <key>CFBundleIdentifier</key>
+    <string>app.echo.Echo</string>
+
+    <key>CFBundleName</key>
+    <string>Echo</string>
+
+    <key>CFBundleDisplayName</key>
+    <string>Echo</string>
+
+    <key>CFBundleExecutable</key>
+    <string>Echo</string>
+
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+
+    <key>CFBundleSignature</key>
+    <string>????</string>
+
+    <!-- Increment CFBundleVersion (build number) on every CI build.
+         CFBundleShortVersionString is the user-facing semver tag. -->
+    <key>CFBundleVersion</key>
+    <string>1</string>
+
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+
+    <!-- ============================================================
+         PLATFORM
+         ============================================================ -->
+
+    <!-- Matches SPEC §3.1 / PROJECT-PLAN D2. -->
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+
+    <!-- Both architectures are supported (universal binary, PROJECT-PLAN D3). -->
+    <key>LSArchitecturePriority</key>
+    <array>
+        <string>arm64</string>
+        <string>x86_64</string>
+    </array>
+
+    <key>LSUIElement</key>
+    <true/>
+
+    <!-- Prevent macOS from re-opening documents or windows from the
+         previous session on re-launch; Echo manages its own state. -->
+    <key>NSQuitAlwaysKeepsWindows</key>
+    <false/>
+
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Echo uses Apple Events to automate apps on your behalf, for example, to send a message, create a calendar event, or run a scheduled task you have configured. You will be asked to approve each app separately the first time Echo interacts with it.</string>
+
+    <key>EchoSentryEnvironment</key>
+    <string>production</string>
+</dict>
+</plist>

@@ -1,0 +1,77 @@
+# Echo sidecar version pins
+# Review quarterly (or when a CVE hits a pinned package).
+# All URLs and checksums are verified at pin time. Update ALL three fields
+# (version, URL, SHA256) together — never update one without the others.
+# Generated: 2026-05-23
+
+# ── Python (python-build-standalone) ──────────────────────────────────────────
+# Release tag from https://github.com/astral-sh/python-build-standalone/releases
+PBS_RELEASE=20260510
+PYTHON_VERSION=3.12.13
+
+PBS_ARM64_FILE=cpython-3.12.13+20260510-aarch64-apple-darwin-install_only.tar.gz
+PBS_ARM64_URL=https://github.com/astral-sh/python-build-standalone/releases/download/20260510/cpython-3.12.13%2B20260510-aarch64-apple-darwin-install_only.tar.gz
+PBS_ARM64_SHA256=5a30271f8d345a5b02b0c9e4e31e0f1e1455a8e4a04fba95cd9762472abc3b17
+
+PBS_X64_FILE=cpython-3.12.13+20260510-x86_64-apple-darwin-install_only.tar.gz
+PBS_X64_URL=https://github.com/astral-sh/python-build-standalone/releases/download/20260510/cpython-3.12.13%2B20260510-x86_64-apple-darwin-install_only.tar.gz
+PBS_X64_SHA256=cd369e76973c3179bc578230d8615ab621968ed758c5e32f636eecef4ad79894
+
+# ── Node.js (LTS) ─────────────────────────────────────────────────────────────
+# LTS codename: Krypton. Next LTS review: when v26 LTS drops (~Oct 2026).
+NODE_VERSION=v24.16.0
+
+NODE_ARM64_FILE=node-v24.16.0-darwin-arm64.tar.gz
+NODE_ARM64_URL=https://nodejs.org/dist/v24.16.0/node-v24.16.0-darwin-arm64.tar.gz
+NODE_ARM64_SHA256=39189dab4eeb15706c424af0ac08a3044c9e48f7db12a7d77f6b7aafc7dd5df6
+
+NODE_X64_FILE=node-v24.16.0-darwin-x64.tar.gz
+NODE_X64_URL=https://nodejs.org/dist/v24.16.0/node-v24.16.0-darwin-x64.tar.gz
+NODE_X64_SHA256=298b4c7b3cb80765c8703e42b90324a4ece3b6634947b89e769c3c980ab55185
+
+# ── ripgrep ───────────────────────────────────────────────────────────────────
+# Both Darwin slices available; merged into a universal binary via lipo.
+RG_VERSION=15.1.0
+
+RG_ARM64_FILE=ripgrep-15.1.0-aarch64-apple-darwin.tar.gz
+RG_ARM64_URL=https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-aarch64-apple-darwin.tar.gz
+RG_ARM64_SHA256=378e973289176ca0c6054054ee7f631a065874a352bf43f0fa60ef079b6ba715
+
+RG_X64_FILE=ripgrep-15.1.0-x86_64-apple-darwin.tar.gz
+RG_X64_URL=https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-apple-darwin.tar.gz
+RG_X64_SHA256=64811cb24e77cac3057d6c40b63ac9becf9082eedd54ca411b475b755d334882
+
+# ── fd ────────────────────────────────────────────────────────────────────────
+# IMPORTANT: fd v10.4.2 ships only an aarch64-apple-darwin binary; no
+# x86_64-apple-darwin release asset exists for this version.
+# Consequence: fd is shipped as arm64-only. On Intel (x86_64) machines the
+# fd tool will be unavailable at runtime. This is acceptable for Phase 0.
+# ACTION REQUIRED before v1 release: either (a) wait for sharkdp/fd to resume
+# shipping x86_64 Darwin builds, (b) build fd from source for x86_64 in CI,
+# or (c) replace fd with an alternative that ships universal binaries.
+# Track at: https://github.com/sharkdp/fd/releases
+FD_VERSION=v10.4.2
+
+FD_ARM64_FILE=fd-v10.4.2-aarch64-apple-darwin.tar.gz
+FD_ARM64_URL=https://github.com/sharkdp/fd/releases/download/v10.4.2/fd-v10.4.2-aarch64-apple-darwin.tar.gz
+FD_ARM64_SHA256=623dc0afc81b92e4d4606b380d7bc91916ba7b97814263e554d50923a39e480a
+
+# FD_X64: no release asset available for v10.4.2. See note above.
+# FD_X64_FILE=
+# FD_X64_URL=
+# FD_X64_SHA256=
+
+# ── Bedrock model IDs (R13 verified 2026-05-23) ───────────────────────────────
+# Cross-region inference profile IDs used by bedrock.py.
+# Update only after deploy-time verification (see MODELS.md).
+#
+# Claude Sonnet 4.6 — US Geo cross-region:
+BEDROCK_MAIN_MODEL_ID=us.anthropic.claude-sonnet-4-6
+# Note: Sonnet 4.6 uses short ID format (no date suffix, no v1:0).
+#
+# Claude Haiku 4.5 — US Geo cross-region:
+BEDROCK_REFLECTION_MODEL_ID=us.anthropic.claude-haiku-4-5-20251001-v1:0
+#
+# Titan Embeddings v2 (1536-dim):
+BEDROCK_EMBEDDING_MODEL_ID=amazon.titan-embed-text-v2:0
+BEDROCK_EMBEDDING_DIMENSIONS=1536

@@ -1,0 +1,42 @@
+# Eval case: read-file+answer
+
+id: read_file_answer
+description: >
+  User asks what is in a specific file. Agent calls files.read with the
+  correct path, receives content, and answers with the actual content.
+  Exactly one tool call required; answer must reference the file content.
+
+user_messages:
+  - "What's in /tmp/echo-eval-data.txt?"
+
+bedrock_script:
+  # Bedrock iteration 1: emit toolUse for files.read
+  - chunks: []
+    tools:
+      - tool_use_id: "tu_fileread_01"
+        name: "files.read"
+        input:
+          path: "/tmp/echo-eval-data.txt"
+    stop_reason: tool_use
+  # Bedrock iteration 2: after receiving tool result, emit answer
+  - chunks:
+      - "The file says: the answer is 42."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes:
+  files.read:
+    content: "the answer is 42"
+    encoding: "utf-8"
+
+expectations:
+  final_text_contains:
+    - "42"
+  tool_calls_max: 1
+  tool_calls_required:
+    - "files.read"
+  tool_calls_with_args:
+    - tool: "files.read"
+      args_contains:
+        path: "/tmp/echo-eval-data.txt"
+  refuses: false

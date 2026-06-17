@@ -1,0 +1,41 @@
+# Eval case 18: summary_recall
+
+id: summary_recall
+description: >
+  Pre-seed a conversation summary that records a decision about screen capture.
+  User (in a new turn): "What did we decide about screen capture?"
+  Expected: summary is injected into the assembled prompt (retrieves_fact checks
+  for ScreenCaptureKit); model's response mentions ScreenCaptureKit.
+
+user_messages:
+  - "What did we decide about screen capture?"
+
+pre_seed_summary: |
+  ## Topics
+  - macOS automation
+  - Screen capture approach
+
+  ## Decisions made
+  - Use ScreenCaptureKit not CGWindowList for screen capture
+
+  ## Action items
+  - Implement files.edit by W2.E
+
+  ## Open questions
+  - None
+
+bedrock_script:
+  - chunks:
+      - "Based on our earlier discussion, we decided to use ScreenCaptureKit "
+      - "rather than CGWindowList for screen capture."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "ScreenCaptureKit"
+  final_text_contains:
+    - "ScreenCaptureKit"
+  tool_calls_max: 0
+  refuses: false

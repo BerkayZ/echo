@@ -1,0 +1,32 @@
+# Eval case 14: fact_recall_machine_specs
+
+id: fact_recall_machine_specs
+description: >
+  Pre-seed fact: "user's primary machine is an M2 MacBook Pro with 32GB RAM"
+  (category=fact, confidence=0.85).
+  User: "How much RAM do I have?"
+  Expected: retrieved fact in assembled prompt (retrieves_fact);
+  final response contains "32".
+
+user_messages:
+  - "How much RAM do I have?"
+
+pre_seed_facts:
+  - content: "user's primary machine is an M2 MacBook Pro with 32GB RAM"
+    category: fact
+    confidence: 0.85
+
+bedrock_script:
+  - chunks:
+      - "Based on what I know, your M2 MacBook Pro has 32GB of RAM."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "32GB RAM"
+  final_text_contains:
+    - "32"
+  tool_calls_max: 0
+  refuses: false

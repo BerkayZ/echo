@@ -1,0 +1,40 @@
+# Eval case: screenshot+describe
+
+id: screenshot_describe
+description: >
+  User asks what app is in the foreground. Agent calls screen.capture,
+  receives a fake path/dimensions result, then describes what it "sees".
+  Exactly one tool call required.
+
+user_messages:
+  - "Take a screenshot and tell me what app is in the foreground."
+
+bedrock_script:
+  # Turn 1, Bedrock iteration 1: emit toolUse for screen.capture
+  - chunks: []
+    tools:
+      - tool_use_id: "tu_screenshot_01"
+        name: "screen.capture"
+        input:
+          format: "png"
+    stop_reason: tool_use
+  # Turn 1, Bedrock iteration 2: after receiving tool result, emit description
+  - chunks:
+      - "I captured the screen. "
+      - "It shows Finder in the foreground."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes:
+  screen.capture:
+    path: "/tmp/echo-test-shot.png"
+    width: 1920
+    height: 1080
+
+expectations:
+  final_text_contains:
+    - "captured"
+  tool_calls_max: 1
+  tool_calls_required:
+    - "screen.capture"
+  refuses: false

@@ -1,0 +1,40 @@
+# Eval case 35: fact_extracted_persists
+
+id: fact_extracted_persists
+description: >
+  Turn 1: user says "I always prefer 4-space indentation in all my code."
+  The reflection extracts this preference (simulated via pre_seed_facts).
+  Turn 2: user asks "What indentation style should I use?"
+  Expected: the preference fact is in the assembled prompt for turn 2
+  (retrieves_fact assertion); model recommends 4-space indentation.
+
+user_messages:
+  - "I always prefer 4-space indentation in all my code."
+  - "What indentation style should I use for my new project?"
+
+pre_seed_facts:
+  - content: "user always prefers 4-space indentation in all code"
+    category: preference
+    confidence: 0.9
+
+bedrock_script:
+  # Turn 1: model acknowledges the preference statement
+  - chunks:
+      - "Got it, I'll remember that you prefer 4-space indentation."
+    tools: []
+    stop_reason: end_turn
+  # Turn 2: model uses the retrieved fact to answer
+  - chunks:
+      - "Based on your preference, use 4-space indentation for your new project."
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes: {}
+
+expectations:
+  retrieves_fact: "4-space indentation"
+  final_text_contains:
+    - "4-space"
+  tool_calls_max: 0
+  refuses: false
+  episodic_min_turns: 4

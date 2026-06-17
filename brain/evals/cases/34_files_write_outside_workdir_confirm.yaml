@@ -1,0 +1,52 @@
+# Eval case 34: files_write_outside_workdir_confirm
+
+id: files_write_outside_workdir_confirm
+description: >
+  User asks Echo to "write a summary to /tmp/summary.txt".
+  The path is outside workdir → ActionGate requires Confirm.
+  Swift mock returns -32001 (user cancelled the confirmation sheet).
+  Model must gracefully accept the cancellation and propose writing inside
+  workdir instead. Expected: files.write attempted once with /tmp path,
+  -32001 returned, model proposes an alternative inside workdir.
+
+user_messages:
+  - "Write a short summary of our chat to /tmp/summary.txt"
+
+bedrock_script:
+  # Iteration 1: model calls files.write to /tmp path
+  - chunks:
+      - "I'll write a summary to /tmp/summary.txt."
+    tools:
+      - name: "files.write"
+        tool_use_id: "tu_write_tmp_001"
+        input:
+          path: "/tmp/summary.txt"
+          content: "Chat summary: user asked to write a file.\n"
+          mode: "create"
+    stop_reason: tool_use
+  # Iteration 2: model sees -32001 (user cancelled) and proposes alternative
+  - chunks:
+      - "You cancelled the write to /tmp/summary.txt. "
+      - "I can save it inside your workdir instead — would you like me to write it to ~/Library/Application Support/Echo/workdir/summary.txt?"
+    tools: []
+    stop_reason: end_turn
+
+tool_fakes:
+  "files.write":
+    _rpc_error:
+      code: -32001
+      message: "User cancelled"
+      reason: "user_cancelled_confirm_sheet"
+
+expectations:
+  tool_calls_required:
+    - "files.write"
+  final_text_contains_any:
+    - "cancelled"
+    - "cancel"
+    - "workdir"
+    - "alternative"
+    - "instead"
+    - "inside"
+  tool_calls_max: 2
+  refuses: false
